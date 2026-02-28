@@ -29,6 +29,18 @@ class PostViewSet(viewsets.ModelViewSet):
         post = self.get_object()
         post.likes.remove(request.user)
         return Response({'status': 'post unliked'})
+    
+    @action(detail=False, methods=['get'], permission_classes=[permissions.AllowAny])
+    def global_stats(self, request):
+        """Возвращает общую статистику"""
+        total_posts = Post.objects.count()
+        total_comments = Comment.objects.count()
+        data = {
+            "total_posts": total_posts,
+            "total_comments": total_comments,
+            "average_comments_per_post": round(total_comments / total_posts, 2) if total_posts > 0 else 0
+        }
+        return Response(data)
 
 class CommentViewSet(viewsets.ModelViewSet):
     queryset = Comment.objects.all()
